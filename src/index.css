@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- Custom Print Styles for InspectionPreview --- */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .inspection-print-container, .inspection-print-container * {
+    visibility: visible;
+  }
+  .inspection-print-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 210mm;
+    height: 297mm;
+    padding: 10mm;
+    box-sizing: border-box;
+    overflow: hidden;
+    font-size: 9px; /* adjust if needed */
+  }
+  table { page-break-inside: avoid; }
+  button { display: none; }
+}

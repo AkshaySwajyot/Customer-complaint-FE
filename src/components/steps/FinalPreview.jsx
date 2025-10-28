@@ -1,0 +1,529 @@
+// src/components/steps/FinalPreview.jsx
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import {
+  Users,
+  FileText,
+  ShieldCheck,
+  Lightbulb,
+  ClipboardCheck,
+  CalendarDays,
+  UserCheck,
+  Camera,
+  File,
+  X,
+  Download,
+  Eye,
+  CheckCircle,
+  XCircle,
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import Tippy from "@tippyjs/react";
+import "tippy.js/dist/tippy.css";
+import Generate8DPdf from "../Generate8DPdf"; // Import your existing PDF component
+
+const StepIcons = {
+  d0: FileText,
+  d1: Users,
+  d2: FileText,
+  d3: ShieldCheck,
+  d4: Lightbulb,
+  d5: ClipboardCheck,
+  d6: CalendarDays,
+  d7: Lightbulb,
+  d8: UserCheck,
+};
+
+const stepTitles = {
+  d0: "D0 – Plan & Contain",
+  d1: "D1 – Form the Team",
+  d2: "D2 – Describe the Problem",
+  d3: "D3 – Interim Containment Actions",
+  d4: "D4 – Root Cause Analysis",
+  d5: "D5 – Permanent Corrective Actions",
+  d6: "D6 – Implement & Validate PCAs",
+  d7: "D7 – Prevent Recurrence",
+  d8: "D8 – Close & Recognize",
+};
+
+// Define ALL fields for each step (in display order)
+const stepFields = {
+  d0: [
+    { key: "eventNo", label: "Event ID" },
+    { key: "plantLine", label: "Plant / Line" },
+    { key: "partName", label: "Part Name" },
+    { key: "lotSerial", label: "Lot / Serial" },
+    { key: "defectCode", label: "Defect Code" },
+    { key: "dateDiscovered", label: "Date Discovered" },
+    { key: "reportedBy", label: "Reported By" },
+    { key: "personName", label: "Person Name" },
+    { key: "department", label: "Department" },
+    { key: "companyName", label: "Company" },
+    { key: "contactPerson", label: "Contact Person" },
+    { key: "phone", label: "Phone" },
+    { key: "email", label: "Primary Email" },
+    { key: "additionalEmails", label: "Team Members" },
+  ],
+  d1: [
+    { key: "eventId", label: "Event ID" },
+    { key: "teamLeader", label: "Team Leader" },
+    { key: "dateFormed", label: "Date Formed" },
+    { key: "responsibilities", label: "Team Responsibilities" },
+    { key: "suppliers", label: "Suppliers" },
+    { key: "customers", label: "Customers" },
+  ],
+  d2: [
+    { key: "eventId", label: "Event ID" },
+    { key: "problemStatement", label: "Problem Statement" },
+    { key: "what", label: "WHAT" },
+    { key: "why", label: "WHY" },
+    { key: "where", label: "WHERE" },
+    { key: "when", label: "WHEN" },
+    { key: "who", label: "WHO" },
+    { key: "how", label: "HOW" },
+    { key: "howMuch", label: "Impact (HOW MUCH)" },
+  ],
+  d3: [
+    { key: "eventId", label: "Event ID" },
+    { key: "problemStatement", label: "Problem Statement" },
+    { key: "hasContainment", label: "Containment Actions?" },
+    { key: "actions", label: "Containment Actions" },
+  ],
+  d4: [
+    { key: "eventId", label: "Event ID" },
+    { key: "rootCauseSummary", label: "Root Cause Summary" },
+    { key: "businessProcessFlaws", label: "Business Process Flaws?" },
+    { key: "whyNotDetected", label: "Why Not Detected?" },
+  ],
+  d5: [
+    { key: "eventId", label: "Event ID" },
+    { key: "actions", label: "Corrective Actions" },
+  ],
+  d6: [
+    { key: "eventId", label: "Event ID" },
+    { key: "implementationDate", label: "Implementation Date & Time" },
+    { key: "communicatedToStakeholders", label: "Communicated to Stakeholders?" },
+    { key: "notes", label: "Notes / Comments" },
+  ],
+  d7: [
+    { key: "eventId", label: "Event ID" },
+    { key: "additionalMeasuresNeeded", label: "Additional Measures Needed?" },
+    { key: "lessonsLearned", label: "Lessons Learned" },
+    { key: "proceduresUpdated", label: "Procedures Updated?" },
+  ],
+  d8: [
+    { key: "eventId", label: "Event ID" },
+    { key: "rewardDescription", label: "Reward Description" },
+    { key: "additionalRecommendations", label: "Additional Recommendations" },
+    { key: "teamLeaderName", label: "Team Leader Name" },
+    { key: "signatureDate", label: "Signature Date & Time" },
+  ],
+};
+
+const stepsOrder = ["d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8"];
+
+export default function FinalPreview({ eventId, isHOD = false }) {
+  const [eventData, setEventData] = useState(null);
+  const [files, setFiles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [previewFile, setPreviewFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [approving, setApproving] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!eventId) return;
+      try {
+        setLoading(true);
+        const [eventRes, filesRes] = await Promise.all([
+          axios.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/eightd/data/${eventId}`),
+          axios.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/eightd/data/${eventId}/files`),
+        ]);
+        if (eventRes.data.success && eventRes.data.data) {
+          setEventData(eventRes.data.data);
+        }
+        if (filesRes.data.success && filesRes.data.data) {
+          setFiles(filesRes.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching final preview ", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [eventId]);
+
+  const getFilesForForm = (formType) => {
+    return files.filter(file => file.formType === formType);
+  };
+
+  const handleFileClick = async (fileId, mimeType, fileName) => {
+    try {
+      const res = await axios.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/files/${fileId}`, {
+        responseType: 'blob',
+      });
+      const url = URL.createObjectURL(res.data);
+      setPreviewUrl(url);
+      setPreviewFile({ mimeType, fileName });
+    } catch (err) {
+      console.error("Error fetching file:", err);
+      alert("Failed to load file.");
+    }
+  };
+
+  const closePreview = () => {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    setPreviewUrl(null);
+    setPreviewFile(null);
+  };
+
+  // 👇 HOD APPROVAL HANDLERS
+  const handleApprove = async () => {
+    if (!isHOD) return;
+    try {
+      setApproving(true);
+      const user = JSON.parse(localStorage.getItem('user'));
+      const res = await axios.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/eightd/approve/${eventId}`, {
+        userEmail: user.email
+      });
+      if (res.data.success) {
+        alert("✅ Document approved successfully!");
+        window.location.reload(); // Refresh to update status
+      }
+    } catch (err) {
+      alert("Approval failed: " + (err.response?.data?.error || err.message));
+    } finally {
+      setApproving(false);
+    }
+  };
+
+  const handleReject = async () => {
+    if (!isHOD) return;
+    try {
+      setRejecting(true);
+      const user = JSON.parse(localStorage.getItem('user'));
+      const res = await axios.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/eightd/reject/${eventId}`, {
+        userEmail: user.email
+      });
+      if (res.data.success) {
+        alert("❌ Document rejected successfully!");
+        window.location.reload(); // Refresh to update status
+      }
+    } catch (err) {
+      alert("Rejection failed: " + (err.response?.data?.error || err.message));
+    } finally {
+      setRejecting(false);
+    }
+  };
+
+  // Format field values beautifully
+  const formatValue = (value) => {
+    if (value == null || value === "") return "—";
+    
+    // Handle dates
+    if (typeof value === "string" && /\d{4}-\d{2}-\d{2}/.test(value)) {
+      try {
+        return new Date(value).toLocaleString();
+      } catch {
+        return value;
+      }
+    }
+    
+    // Handle arrays
+    if (Array.isArray(value)) {
+      if (value.length === 0) return "—";
+      
+      // Special: Team members (D0 additionalEmails)
+      if (value.every(email => typeof email === "string" && email.includes("@"))) {
+        return (
+          <div className="flex flex-wrap gap-2">
+            {value.map((email, idx) => (
+              <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                {email}
+              </span>
+            ))}
+          </div>
+        );
+      }
+      
+      // Special: Corrective actions (D5/D3 actions)
+      if (value[0] && (typeof value[0] === "string" || (value[0].action && typeof value[0].action === "string"))) {
+        return (
+          <ul className="list-disc pl-5 space-y-1 mt-1">
+            {value.map((item, idx) => (
+              <li key={idx} className="text-gray-700">
+                {typeof item === "string" ? item : item.action}
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      
+      // Special: Team members (D1 suppliers/customers)
+      if (value[0] && typeof value[0] === "object" && value[0].name) {
+        return (
+          <div className="space-y-2 mt-1">
+            {value.map((member, idx) => (
+              <div key={idx} className="text-sm bg-gray-50 p-2 rounded border">
+                <div><span className="font-semibold">Name:</span> {member.name}</div>
+                <div><span className="font-semibold">Role:</span> {member.role}</div>
+                <div><span className="font-semibold">Dept:</span> {member.department}</div>
+                <div><span className="font-semibold">Contact:</span> {member.contact}</div>
+              </div>
+            ))}
+          </div>
+        );
+      }
+      
+      return value.join(", ");
+    }
+    
+    // Handle objects
+    if (typeof value === "object") {
+      return JSON.stringify(value, null, 2);
+    }
+    
+    return String(value);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="text-lg">Loading final preview...</div>
+      </div>
+    );
+  }
+
+  if (!eventData) {
+    return (
+      <div className="text-center p-6 text-gray-600">
+        No data available for this event.
+      </div>
+    );
+  }
+
+  const isApprovalPending = eventData.status === "approval pending";
+
+  return (
+    <div className="bg-white p-4 sm:p-6 rounded-xl shadow-lg max-w-6xl mx-auto my-6 border border-gray-200">
+      <h1 className="text-xl sm:text-2xl font-bold text-center mb-4 sm:mb-6">
+        8D Report - Final Preview
+      </h1>
+      <p className="text-center text-gray-600 mb-4 sm:mb-6">
+        Event ID: <span className="font-mono font-semibold">{eventId}</span>
+      </p>
+
+      <div className="space-y-6">
+        {stepsOrder.map((stepKey) => {
+          const stepData = eventData.content?.[stepKey]?.[0] || {};
+          const stepFiles = getFilesForForm(stepKey);
+          const Icon = StepIcons[stepKey];
+          
+          return (
+            <div key={stepKey} className="border-b pb-6 last:border-b-0">
+              <div className="flex items-center gap-2 mb-3">
+                <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600" />
+                <h2 className="text-lg sm:text-xl font-semibold">
+                  {stepTitles[stepKey]}
+                </h2>
+              </div>
+              
+              {/* Beautiful Field: Value layout */}
+              <div className="bg-gray-50 p-4 sm:p-5 rounded-lg shadow-sm border">
+                {stepFields[stepKey].map((field) => {
+                  const value = stepData[field.key];
+                  return (
+                    <div 
+                      key={field.key} 
+                      className="flex items-start gap-3 py-2 border-b border-gray-200 last:border-b-0 hover:bg-white transition"
+                    >
+                      <span className="font-medium text-gray-800 min-w-[160px] sm:min-w-[180px]">
+                        {field.label}:
+                      </span>
+                      <span className="text-gray-700 flex-1 break-words">
+                        {formatValue(value)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              
+              {/* Attachments */}
+              {stepFiles.length > 0 && (
+                <div className="mt-4">
+                  <h3 className="font-semibold mb-2 flex items-center gap-1">
+                    <Camera className="w-4 h-4" /> Attachments ({stepFiles.length})
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
+                    {stepFiles.map((file) => (
+                      <div
+                        key={file.id}
+                        className="border rounded-lg overflow-hidden cursor-pointer hover:shadow-md transition"
+                        onClick={() => handleFileClick(file.id, file.mimeType, file.fileName)}
+                      >
+                        {file.fileType === "IMAGE" ? (
+                          <img
+                            src={`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/files/${file.id}`}
+                            alt={file.fileName}
+                            className="w-full h-20 sm:h-24 object-cover"
+                            onError={(e) => {
+                              e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24'%3E%3Cpath fill='%2394a3b8' d='M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'/%3E%3Cpath fill='%2394a3b8' d='M14 17H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z'/%3E%3C/svg%3E";
+                            }}
+                          />
+                        ) : file.mimeType === "application/pdf" ? (
+                          <div className="bg-red-100 h-20 sm:h-24 flex items-center justify-center">
+                            <File className="w-8 h-8 sm:w-10 sm:h-10 text-red-600" />
+                          </div>
+                        ) : (
+                          <div className="bg-blue-100 h-20 sm:h-24 flex items-center justify-center">
+                            <File className="w-8 h-8 sm:w-10 sm:h-10 text-blue-600" />
+                          </div>
+                        )}
+                        <div className="p-2 text-[10px] sm:text-xs truncate bg-white">
+                          {file.fileName}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* 👇 HOD APPROVAL SECTION */}
+        {isHOD && isApprovalPending && (
+          <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <h3 className="font-semibold text-yellow-800 mb-3 flex items-center gap-2">
+              <Eye className="w-4 h-4" />
+              HOD Approval Required
+            </h3>
+            <p className="text-sm text-yellow-700 mb-3">
+              Please review D0 data above before approving or rejecting this 8D event.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={handleApprove}
+                disabled={approving}
+                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition disabled:opacity-70"
+              >
+                {approving && <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>}
+                <CheckCircle className="w-4 h-4" />
+                Approve & Move to D1
+              </button>
+              <button
+                onClick={handleReject}
+                disabled={rejecting}
+                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition disabled:opacity-70"
+              >
+                {rejecting && <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>}
+                <XCircle className="w-4 h-4" />
+                Reject
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ✅ DOWNLOAD PDF BUTTON AT THE VERY END — RIGHT ALIGNED */}
+        <div className="flex justify-end mt-6 pt-4 border-t border-gray-200">
+          <Generate8DPdf title={`8D_Report_${eventId}`} formData={eventData.content || {}} />
+        </div>
+      </div>
+
+      {/* File Preview Modal */}
+      <AnimatePresence>
+        {previewUrl && previewFile && (
+          <>
+            <motion.div
+              className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-2 sm:p-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={closePreview}
+            >
+              <motion.div
+                className="relative bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-hidden"
+                initial={{ scale: 0.9 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0.9 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="sticky top-0 bg-gray-800 text-white px-3 sm:px-4 py-2 flex justify-between items-center">
+                  <h3 className="font-semibold truncate text-sm sm:text-base">{previewFile.fileName}</h3>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        const a = document.createElement("a");
+                        a.href = previewUrl;
+                        a.download = previewFile.fileName;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                      }}
+                      className="text-white hover:text-gray-300"
+                      title="Download"
+                    >
+                      <Download size={16} className="sm:w-5 sm:h-5" />
+                    </button>
+                    <button
+                      onClick={closePreview}
+                      className="text-white hover:text-gray-300"
+                    >
+                      <X size={20} className="sm:w-6 sm:h-6" />
+                    </button>
+                  </div>
+                </div>
+                <div className="h-[70vh] flex items-center justify-center bg-gray-100">
+                  {previewFile.mimeType?.startsWith("image/") ? (
+                    <img
+                      src={previewUrl}
+                      alt={previewFile.fileName}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  ) : previewFile.mimeType === "application/pdf" ? (
+                    <iframe
+                      src={previewUrl}
+                      className="w-full h-full"
+                      title={previewFile.fileName}
+                    />
+                  ) : previewFile.mimeType?.startsWith("video/") ? (
+                    <video
+                      src={previewUrl}
+                      controls
+                      autoPlay={false}
+                      className="max-h-full max-w-full"
+                      title={previewFile.fileName}
+                    />
+                  ) : (
+                    <div className="text-center p-4">
+                      <File className="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-400" />
+                      <p className="mt-2 text-sm sm:text-base">This file type cannot be previewed.</p>
+                      <button
+                        onClick={() => {
+                          const a = document.createElement("a");
+                          a.href = previewUrl;
+                          a.download = previewFile.fileName;
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
+                          closePreview();
+                        }}
+                        className="mt-2 px-3 py-1 sm:px-4 sm:py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-xs sm:text-sm"
+                      >
+                        Download File
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
