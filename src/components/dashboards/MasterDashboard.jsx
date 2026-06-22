@@ -1,25 +1,27 @@
+// src/pages/MasterDashboard.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { inspectionFormAPI } from '../services/api';
-import FormDashboard from './FormDashboard';
+import { inspectionFormAPI, customersAPI } from '../services/api'; // ✅ Uncommented customersAPI
 import AdminSidebar from './admin/AdminSidebar';
 import UserManagement from './admin/user/UserManagement';
+import CustomerManagement from './admin/CustomerManagement';
 import { isMaster } from '../utils/roleUtils';
 import RoleManagement from './admin/RoleManagement';
 import FormsAnalytics from './admin/FormsAnalytics';
 import AboutUs from './admin/AboutUs';
 import LogoManagement from './admin/LogoManagement';
 import ListManagement from './admin/ListManagement';
+import LineManagement from '../forum/LineManagement';
+import CustomerFormModal from './admin/user/CustomerFormModal';
 import { FaBars } from 'react-icons/fa';
-import { Avatar, Typography, Button } from '@mui/material';
+import { Avatar, Typography, Button, Snackbar, Alert, CircularProgress } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
-import qlogo from '../../assets/Qsutra_RMS_White_Logo_Small.png'; // Qsutra logo
-
-
+import qlogo from '../../assets/QsutraMXLOGOMainWhite.png';
 
 const MasterDashboard = ({ user, onLogout }) => {
   const navigate = useNavigate();
 
+  // Existing dashboard states
   const [pendingForms, setPendingForms] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
   const [metrics, setMetrics] = useState({
@@ -32,42 +34,52 @@ const MasterDashboard = ({ user, onLogout }) => {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarVisible, setSidebarVisible] = useState(true);
 
+  // Customer management states
+  const [showCustomerModal, setShowCustomerModal] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState(null);
+  const [customerLoading, setCustomerLoading] = useState(false);
+  const [notification, setNotification] = useState({ 
+    open: false, 
+    message: '', 
+    severity: 'success' 
+  });
+
+  // Logo states
   const [dynamicLogo, setDynamicLogo] = useState(null);
-const [logoLoading, setLogoLoading] = useState(true);
+  const [logoLoading, setLogoLoading] = useState(true);
 
-// Fetch dynamic logo from backend
-useEffect(() => {
-  const fetchDynamicLogo = async () => {
-    try {
-      const response = await fetch('http://localhost:8080/api/logo');
-      if (response.ok) {
-        const blob = await response.blob();
-        const logoUrl = URL.createObjectURL(blob);
-        setDynamicLogo(logoUrl);
+  // Fetch dynamic logo from backend
+  useEffect(() => {
+    const fetchDynamicLogo = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/logo');
+        if (response.ok) {
+          const blob = await response.blob();
+          const logoUrl = URL.createObjectURL(blob);
+          setDynamicLogo(logoUrl);
+        }
+      } catch (err) {
+        console.warn('Failed to load dynamic logo, using default:', err);
+      } finally {
+        setLogoLoading(false);
       }
-      // If not ok, keep dynamicLogo as null → fallback to qlogo
-    } catch (err) {
-      console.warn('Failed to load dynamic logo, using default:', err);
-    } finally {
-      setLogoLoading(false);
-    }
-  };
+    };
 
-  fetchDynamicLogo();
+    fetchDynamicLogo();
 
-  // Cleanup URL object on unmount
-  return () => {
-    if (dynamicLogo) {
-      URL.revokeObjectURL(dynamicLogo);
-    }
-  };
-}, []);
+    return () => {
+      if (dynamicLogo) {
+        URL.revokeObjectURL(dynamicLogo);
+      }
+    };
+  }, [dynamicLogo]);
 
+  // Fetch dashboard data on mount
   useEffect(() => {
     fetchDashboardData();
   }, []);
 
-  // If the logged-in user is MASTER, default to the user-management section
+  // Default to user-management for MASTER role
   useEffect(() => {
     if (isMaster(user?.role)) {
       setActiveSection('user-management');
@@ -144,6 +156,74 @@ useEffect(() => {
     }
   };
 
+  // Notification helper
+  const showNotification = (message, severity = 'success') => {
+    setNotification({ open: true, message, severity });
+  };
+
+  // Customer form submission handler
+  const handleCustomerSubmit = async (customerData) => {
+    try {
+      setCustomerLoading(true);
+      
+      if (editingCustomer) {
+        await customersAPI.update(editingCustomer.id, customerData);
+        showNotification('Customer updated successfully!');
+      } else {
+        await customersAPI.create(customerData);
+        showNotification('Customer created successfully!');
+      }
+      
+      setShowCustomerModal(false);
+      setEditingCustomer(null);
+      
+      // Trigger refresh for CustomerManagement component
+      if (activeSection === 'customer-management') {
+        window.dispatchEvent(new CustomEvent('refreshCustomers'));
+      }
+      
+    } catch (error) {
+      console.error('Customer operation failed:', error);
+      const errorMsg = error.response?.data?.message || error.message || 'Operation failed. Please try again.';
+      showNotification(errorMsg, 'error');
+    } finally {
+      setCustomerLoading(false);
+    }
+  };
+
+  // Open modal for creating customer
+  const handleAddCustomer = () => {
+    setEditingCustomer(null);
+    setShowCustomerModal(true);
+  };
+
+  // Open modal for editing customer
+  const handleEditCustomer = (customer) => {
+    setEditingCustomer(customer);
+    setShowCustomerModal(true);
+  };
+
+  // Handle customer deletion
+  const handleDeleteCustomer = async (customerId) => {
+    if (!window.confirm('Are you sure you want to delete this customer? This action cannot be undone.')) return;
+    
+    try {
+      setCustomerLoading(true);
+      await customersAPI.delete(customerId);
+      showNotification('Customer deleted successfully!');
+      
+      if (activeSection === 'customer-management') {
+        window.dispatchEvent(new CustomEvent('refreshCustomers'));
+      }
+    } catch (error) {
+      console.error('Delete failed:', error);
+      showNotification('Failed to delete customer: ' + (error.response?.data?.message || error.message), 'error');
+    } finally {
+      setCustomerLoading(false);
+    }
+  };
+
+  // Render content based on active section
   const renderContent = () => {
     switch (activeSection) {
       case 'dashboard':
@@ -151,8 +231,17 @@ useEffect(() => {
       case 'logo-mgmt':
         return <LogoManagement />;
       case 'user-management':
-        // Extra guard: only render UserManagement for MASTER users
         return isMaster(user?.role) ? <UserManagement /> : <FormDashboard user={user} onLogout={onLogout} />;
+      case 'customer-management':
+        return (
+          <CustomerManagement
+            user={user}
+            onEdit={handleEditCustomer}
+            onDelete={handleDeleteCustomer}
+            onAdd={handleAddCustomer}
+            loading={customerLoading}
+          />
+        );
       case 'list-mgmt':
         return <ListManagement />;
       case 'role-management':
@@ -161,14 +250,16 @@ useEffect(() => {
         return <AboutUs />;
       case 'forms-analytics':
         return <FormsAnalytics />;
+      case 'line-management':
+        return <LineManagement currentUser={user} />;
       default:
         return <FormDashboard user={user} onLogout={onLogout} />;
     }
   };
 
-  // Utilities - FIXED: Use consistent property names
+  // Utility functions
   const userDisplayName = (user?.name || user?.username || 'User')
-    .replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Miss|Shri|Smt)\s+/i, ''); // Remove prefixes like App.js
+    .replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Miss|Shri|Smt)\s+/i, '');
 
   const profilePhotoUrl = user?.photoUrl || '';
   const userInitials = userDisplayName
@@ -188,7 +279,16 @@ useEffect(() => {
       QA: 'Quality Manager',
       AVP: 'Quality HOD',
       ADMIN: 'Admin',
-      MANAGER: 'Manager'
+      MANAGER: 'Manager',
+      QUALITY_ANALYST: 'Quality Analyst',
+      PRODUCTION_SUPERVISOR: 'Production Supervisor',
+      OPERATOR_POE: 'Operator POE',
+      OPERATOR_EPE: 'Operator EPE',
+      OPERATOR_BE: 'Operator BE',
+      SITE_SUPERVISOR: 'Site Supervisor',
+      HEAD_OPERATIONS: 'Head of Operations',
+      INITIATOR: 'Initiator',
+      CUSTOMER: 'Customer'
     };
     return roles[upperRole] || (role ? role.charAt(0).toUpperCase() + role.slice(1).toLowerCase() : 'User');
   };
@@ -209,6 +309,7 @@ useEffect(() => {
               onClick={() => setSidebarVisible(!sidebarVisible)}
               className="mr-4 text-white hover:text-gray-200 focus:outline-none"
               title="Toggle Sidebar"
+              aria-label="Toggle Sidebar"
             >
               <FaBars size={20} />
             </button>
@@ -224,10 +325,10 @@ useEffect(() => {
           <div className="flex items-center gap-2">
             <div className="flex items-center bg-white justify-center pt-1 pb-1 px-4 rounded">
               <img
-  src={dynamicLogo || qlogo}
-  alt="Company Logo"
- className="h-12 max-w-[160px] object-contain"
-/>
+                src={dynamicLogo || qlogo}
+                alt="Company Logo"
+                className="h-12 max-w-[160px] object-contain"
+              />
             </div>
 
             {/* Avatar */}
@@ -284,6 +385,7 @@ useEffect(() => {
               color="error"
               size="small"
               startIcon={<LogoutIcon />}
+              disabled={customerLoading}
             >
               Logout
             </Button>
@@ -291,45 +393,87 @@ useEffect(() => {
         </div>
       </header>
 
-    
-{/* Body: Sidebar + Main */}
-<div className="flex flex-1 overflow-hidden">
-  {/* Sidebar with smooth transition */}
-  <div
-    className={`bg-white shadow-md border-r overflow-hidden transition-all duration-500 ease-in-out ${
-      sidebarVisible ? 'w-64 opacity-100' : 'w-0 opacity-0'
-    }`}
-  >
-    <AdminSidebar
-      user={user}
-      onLogout={onLogout}
-      activeSection={activeSection}
-      setActiveSection={setActiveSection}
-      isCollapsed={!sidebarVisible}
-    />
-  </div>
-
-  {/* Main Content */}
-  <main className="flex-1 overflow-y-auto p-4 bg-gray-100">
-    <DashboardLayout title="Master Dashboard" subtitle="Manage system users and their permissions">
-      {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="text-gray-500 ml-4">Loading dashboard data...</p>
+      {/* Body: Sidebar + Main */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar with smooth transition */}
+        <div
+          className={`bg-white shadow-md border-r overflow-hidden transition-all duration-500 ease-in-out ${
+            sidebarVisible ? 'w-64 opacity-100' : 'w-0 opacity-0'
+          }`}
+        >
+          <AdminSidebar
+            user={user}
+            onLogout={onLogout}
+            activeSection={activeSection}
+            setActiveSection={setActiveSection}
+            isCollapsed={!sidebarVisible}
+          />
         </div>
-      ) : (
-        renderContent()
+
+        {/* Main Content */}
+        <main className="flex-1 overflow-y-auto p-4 bg-gray-100">
+          <DashboardLayout 
+            title="Master Dashboard" 
+            subtitle={
+              activeSection === 'customer-management' 
+                ? 'Manage customer records and relationships' 
+                : 'Manage system users and their permissions'
+            }
+          >
+            {(loading && activeSection !== 'customer-management') ? (
+              <div className="flex justify-center items-center h-64">
+                <CircularProgress size={48} className="text-blue-600" />
+                <p className="text-gray-500 ml-4">Loading dashboard data...</p>
+              </div>
+            ) : customerLoading ? (
+              <div className="flex justify-center items-center h-64">
+                <CircularProgress size={48} className="text-blue-600" />
+                <p className="text-gray-500 ml-4">Processing customer...</p>
+              </div>
+            ) : (
+              renderContent()
+            )}
+          </DashboardLayout>
+        </main>
+      </div>
+
+      {/* Customer Form Modal */}
+      {showCustomerModal && (
+        <CustomerFormModal
+          onClose={() => {
+            setShowCustomerModal(false);
+            setEditingCustomer(null);
+          }}
+          onSubmit={handleCustomerSubmit}
+          defaultValues={editingCustomer}
+          isEdit={!!editingCustomer}
+        />
       )}
-    </DashboardLayout>
-  </main>
-</div>
+
+      {/* Notification Snackbar */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={4000}
+        onClose={() => setNotification(prev => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert 
+          onClose={() => setNotification(prev => ({ ...prev, open: false }))} 
+          severity={notification.severity}
+          variant="filled"
+          sx={{ width: '100%' }}
+          elevation={6}
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };
 
 export default MasterDashboard;
 
-// ✅ FIXED: Removed centering — now left-aligned like a proper dashboard
+// Dashboard Layout Component
 export const DashboardLayout = ({ title, subtitle, children }) => {
   return (
     <div className="w-full">
@@ -338,6 +482,16 @@ export const DashboardLayout = ({ title, subtitle, children }) => {
       <div className="mt-6 w-full">
         {children}
       </div>
+    </div>
+  );
+};
+
+// Placeholder for FormDashboard if not imported elsewhere
+const FormDashboard = ({ user, onLogout }) => {
+  return (
+    <div className="bg-white rounded-xl shadow p-6">
+      <h2 className="text-xl font-semibold text-gray-800 mb-4">Welcome, {user?.firstName || 'User'}!</h2>
+      <p className="text-gray-600">Select an option from the sidebar to get started.</p>
     </div>
   );
 };

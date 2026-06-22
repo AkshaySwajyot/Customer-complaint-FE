@@ -17,16 +17,25 @@ import {
 
 // Updated roles array to match new backend enum
 const roles = [
-  'SHIFT_ENGINEER',
+  'QUALITY_ENGINEER',
   'QUALITY_MANAGER',
   'QUALITY_HOD',
   'MASTER',
   'INITIATOR',
   'HOD',
   'HEAD_OPERATIONS',
-  // 'MANAGER',
-  // 'ADMIN',
-  // 'USER'
+  'MANAGER',
+  'ADMIN',
+  'USER',
+  'OPERATOR_POE',
+  'OPERATOR_EPE',
+  'OPERATOR_BE',
+  'SITE_SUPERVISOR',
+  'QUALITY_ANALYST',
+  'PRODUCTION_SUPERVISOR',
+  'CUSTOMER'
+
+
 ];
 
 const namePrefixes = ['Mr.', 'Mrs.', 'Miss', 'Ms.', 'Dr.', 'Prof.'];
@@ -56,13 +65,13 @@ const UserFormModal = ({ onClose, onSubmit, defaultValues = null, isEdit = false
 
   const [signaturePreview, setSignaturePreview] = useState(
     safeDefaultValues.signaturePath
-      ? `https://qsutrarmsclm.hub.swajyot.co.in:8441/api/users/${safeDefaultValues.id}/signature`
+      ? `http://localhost:8080/api/users/${safeDefaultValues.id}/signature`
       : safeDefaultValues.signature || null
   );
 
   const [profilePhotoPreview, setProfilePhotoPreview] = useState(
     safeDefaultValues.profilePhotoPath
-      ? `https://qsutrarmsclm.hub.swajyot.co.in:8441/api/users/${safeDefaultValues.id}/profile-photo`
+      ? `http://localhost:8080/api/users/${safeDefaultValues.id}/profile-photo`
       : safeDefaultValues.profilePhoto || null
   );
 
@@ -208,8 +217,8 @@ const UserFormModal = ({ onClose, onSubmit, defaultValues = null, isEdit = false
   // Helper function to get role display name
   const getRoleDisplayName = (role) => {
     switch (role) {
-      case 'SHIFT_ENGINEER':
-        return 'Shift Engineer';
+      case 'QUALITY_ENGINEER':
+        return 'Quality Engineer';
       case 'QUALITY_MANAGER':
         return 'Quality Manager';
       case 'QUALITY_HOD':

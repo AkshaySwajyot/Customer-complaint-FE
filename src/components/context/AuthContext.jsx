@@ -21,9 +21,8 @@ const normalizeRole = (role) => {
   // Handle both old and new role names
   switch (upperRole) {
     case 'SHIFT_INCHARGE':
-    case 'SHIFT_ENGINEER':
-      return 'SHIFT_ENGINEER';
     case 'QUALITY_ENGINEER':
+      return 'QUALITY_ENGINEER';
     case 'QUALITY_MANAGER':
       return 'QUALITY_MANAGER';
     case 'QUALITY_HOD':
@@ -105,9 +104,9 @@ export const AuthProvider = ({ children }) => {
   
   // Updated role checks to use new role names while maintaining backward compatibility
   const isOperator = user && (
-    user.role === 'SHIFT_ENGINEER' || 
+    user.role === 'QUALITY_ENGINEER' || 
     user.role === 'SHIFT_INCHARGE' || 
-    user.role === 'shift_engineer' || 
+    user.role === 'quality_engineer' || 
     user.role === 'shift_incharge'
   );
   
@@ -163,10 +162,10 @@ export const AuthProvider = ({ children }) => {
     user.role === 'initiator'
   );
 
-  const isHOD = user && (
-    user.role === 'HOD' || 
-    user.role === 'hod'
-  );
+  // const isHOD = user && (
+  //   user.role === 'HOD' || 
+  //   user.role === 'hod'
+  // );
 
   // AuthContext value - we only create this object once per render
   const value = {
@@ -185,7 +184,7 @@ export const AuthProvider = ({ children }) => {
     isHeadOperations,
     isHeadMechMaintenance,
     isInitiator,
-    isHOD,
+    // isHOD,
     loading,
     normalizeRole // Export this utility for use in other components
   };

@@ -7,7 +7,8 @@ import {
   FaSignOutAlt,
   FaChartBar,
   FaImage,
-  FaList
+  FaList,
+  FaUserTie
 } from 'react-icons/fa';
 import logo from '../../../assets/Qsutra_RMS_White_Logo_Small.png';
 import { isMaster } from '../../utils/roleUtils';
@@ -22,6 +23,11 @@ const AdminSidebar = ({ user, onLogout, activeSection, setActiveSection, isColla
         id: 'user-management',
         label: 'User Management',
         icon: <FaUsers size={18} />,
+      },
+      {
+        id: 'customer-management',
+        label: 'Customer Management',
+        icon: <FaUserTie size={18} />,
       },
       {
         id: 'logo-mgmt',
@@ -50,6 +56,11 @@ const AdminSidebar = ({ user, onLogout, activeSection, setActiveSection, isColla
         id: 'list-mgmt',
         label: 'List Management',
         icon: <FaList size={18} />,
+      },
+      {
+        id: 'customer-management',
+        label: 'Customer Management',
+        icon: <FaUserTie size={18} />,
       },
       {
         id: 'logo-mgmt',
@@ -85,10 +96,9 @@ const AdminSidebar = ({ user, onLogout, activeSection, setActiveSection, isColla
                     : 'text-pink-100 hover:bg-purple-700 hover:text-white'
                 }`}
                 onClick={() => setActiveSection(item.id)}
-                title={item.label} // 👈 Tooltip on hover
+                title={item.label}
               >
                 <span>{item.icon}</span>
-                {/* ✅ Conditionally show label */}
                 {!isCollapsed && <span className="ml-3">{item.label}</span>}
               </button>
             </li>
@@ -96,7 +106,7 @@ const AdminSidebar = ({ user, onLogout, activeSection, setActiveSection, isColla
         </ul>
       </nav>
 
-      {/* ✅ Hide user info section when collapsed */}
+      {/* Hide user info section when collapsed */}
       {!isCollapsed && (
         <div className="p-4 border-t border-pink-700/50">
           <div className="flex items-center mb-4">
@@ -120,7 +130,7 @@ const AdminSidebar = ({ user, onLogout, activeSection, setActiveSection, isColla
         </div>
       )}
 
-      {/* ✅ Show only logout button when collapsed */}
+      {/* Show only logout button when collapsed */}
       {isCollapsed && (
         <div className="p-2 border-t border-pink-700/50">
           <button

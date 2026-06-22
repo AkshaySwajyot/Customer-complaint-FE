@@ -57,7 +57,8 @@ export default function EightDLanding() {
     localStorage.setItem("8d_approvals", JSON.stringify(approvals));
   }, [approvals]);
 
-  // 👇 ADD STATUS TRACKING
+
+  
   const [documentStatus, setDocumentStatus] = useState("draft");
 
   const saveStep = async (currentFormData) => {
@@ -89,9 +90,9 @@ export default function EightDLanding() {
 
       let response;
       if (eventNo) {
-        response = await axios.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/eightd/data/${eventNo}`, formDataToSend);
+        response = await axios.put(`http://localhost:8080/api/eightd/data/${eventNo}`, formDataToSend);
       } else {
-        response = await axios.post("https://qsutrarmsclm.hub.swajyot.co.in:8441/api/eightd/data", formDataToSend);
+        response = await axios.post("http://localhost:8080/api/eightd/data", formDataToSend);
       }
 
       if (response?.data?.success) {
@@ -109,30 +110,30 @@ export default function EightDLanding() {
     }
   };
 
-  // 👇 ENHANCED NEXT STEP WITH STATUS CHECK
   const nextStep = async () => {
-    // Block D0 → D1 if not approved
-    if (currentStep === 0) {
-      const d0Data = formData.d0[0];
-      const currentStatus = d0Data?.status || documentStatus || "draft";
-      
-      if (currentStatus === "rejected") {
-        alert("❌ This document was rejected and cannot be continued.");
-        return;
-      }
-      
-      if (currentStatus !== "in progress") {
-        alert("⚠️ HOD approval is required before proceeding to D1.");
-        return;
-      }
-    }
+  // Save current step first
+  const success = await saveStep(formData);
+  if (!success) return;
 
-    const success = await saveStep(formData);
-    if (success) {
-      setDirection(1);
-      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
+  // If trying to move from D0 to D1, check approval status
+  if (currentStep === 0 && currentStep + 1 === 1) {
+    console.log("🚦 Checking if can move from D0 to D1. Status:", documentStatus);
+    
+    if (documentStatus === "rejected") {
+      alert("❌ This document was rejected and cannot be continued.");
+      return;
     }
-  };
+    
+    if (documentStatus !== "in progress") {
+      alert("⚠️ HOD approval is required before proceeding to D1.");
+      return;
+    }
+  }
+  
+  // If checks pass, proceed
+  setDirection(1);
+  setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
+};
 
   const prevStep = () => {
     if (currentStep > 0) {
@@ -141,21 +142,26 @@ export default function EightDLanding() {
     }
   };
 
-  // 👇 ENHANCED GO TO STEP WITH STATUS CHECK
-  const goToStep = (index) => {
-    // Block navigation to D1+ if not approved
-    if (index > 0) {
-      const d0Data = formData.d0[0];
-      const currentStatus = d0Data?.status || documentStatus || "draft";
-      if (currentStatus !== "in progress") {
-        alert("⚠️ You must get HOD approval before accessing steps beyond D0.");
-        return;
-      }
-    }
-    
+ const goToStep = (index) => {
+  console.log("🔄 Navigating to step", index, "Current document status:", documentStatus);
+  
+  // Always allow going to D0 (index 0)
+  if (index === 0) {
     setDirection(index > currentStep ? 1 : -1);
     setCurrentStep(index);
-  };
+    return;
+  }
+  
+  // For steps beyond D0, check if D0 is approved
+  if (documentStatus !== "in progress") {
+    alert("⚠️ You must get HOD approval before accessing steps beyond D0.");
+    return;
+  }
+  
+  // If approved, allow navigation
+  setDirection(index > currentStep ? 1 : -1);
+  setCurrentStep(index);
+};
 
   const handleFinalSubmit = async () => {
     const success = await saveStep(formData);
@@ -175,7 +181,7 @@ export default function EightDLanding() {
       if (!eventNo) return;
 
       try {
-        const response = await axios.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/eightd/data/${eventNo}`);
+        const response = await axios.get(`http://localhost:8080/api/eightd/data/${eventNo}`);
         if (response.data?.success && response.data.data?.content) {
           const content = response.data.data.content;
           const loadedData = {};
@@ -184,7 +190,6 @@ export default function EightDLanding() {
           });
           setFormData(loadedData);
           
-          // 👇 SET DOCUMENT STATUS FROM BACKEND
           setDocumentStatus(response.data.data.status || "draft");
           
           if (startStep) {
@@ -201,6 +206,16 @@ export default function EightDLanding() {
     fetchData();
   }, [eventNo, startStep]);
 
+  // Add this useEffect for debugging
+useEffect(() => {
+  console.log("🔍 DEBUG - Current status:", {
+    documentStatus,
+    d0Status: formData.d0[0]?.status,
+    currentStep,
+    eventNo
+  });
+}, [documentStatus, formData, currentStep, eventNo]);
+
   const variants = {
     enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
     center: { x: 0, opacity: 1 },
@@ -208,112 +223,119 @@ export default function EightDLanding() {
   };
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-gray-50 p-4 sm:p-6">
-      <EightDStepper
-        steps={steps}
-        currentStep={currentStep}
-        onStepClick={goToStep}
-      />
+    <div className="min-h-screen bg-gray-50 py-6 px-4">
+      <div className="max-w-8xl mx-auto">
+        <EightDStepper
+          steps={steps}
+          currentStep={currentStep}
+          onStepClick={goToStep}
+          stepData={formData}
+        >
+          {/* Form Content Wrapper - Clean & Responsive */}
+          <div className="bg-white shadow-lg rounded-xl p-4 sm:p-5 mt-0 max-w-4xl mx-auto">
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={currentStep}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.4 }}
+                className="w-full"
+              >
+                {currentStep === 0 && (
+  <D0PlanContain 
+    eventId={eventNo} 
+    updateParent={(rows) => {
+      setFormData(prev => ({ ...prev, d0: rows }));
+      // CRITICAL: Update documentStatus from D0 with proper logging
+      if (rows[0]?.status) {
+        console.log("📋 Parent received D0 status update:", rows[0].status);
+        setDocumentStatus(rows[0].status);
+      }
+    }}
+  />
+)}
+                {currentStep === 1 && (
+                  <D1FormTeam 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d1: rows }))}
+                  />
+                )}
+                {currentStep === 2 && (
+                  <D2FormProblem 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d2: rows }))}
+                  />
+                )}
+                {currentStep === 3 && (
+                  <D3InterimContainment 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d3: rows }))}
+                  />
+                )}
+                {currentStep === 4 && (
+                  <D4RootCause 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d4: rows }))}
+                  />
+                )}
+                {currentStep === 5 && (
+                  <D5CorrectiveActions 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d5: rows }))}
+                  />
+                )}
+                {currentStep === 6 && (
+                  <D6Implementation 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d6: rows }))}
+                  />
+                )}
+                {currentStep === 7 && (
+                  <D7LessonsLearned 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d7: rows }))}
+                  />
+                )}
+                {currentStep === 8 && (
+                  <D8TeamReward 
+                    eventId={eventNo} 
+                    updateParent={(rows) => setFormData(prev => ({ ...prev, d8: rows }))}
+                  />
+                )}
+                {currentStep === 9 && <FinalPreview eventId={eventNo} />}
+              </motion.div>
+            </AnimatePresence>
 
-      <div className="bg-white shadow rounded-2xl w-full max-w-4xl p-4 sm:p-6">
-        <AnimatePresence mode="wait" custom={direction}>
-          <motion.div
-            key={currentStep}
-            custom={direction}
-            variants={variants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.4 }}
-          >
-            {currentStep === 0 && (
-              <D0PlanContain 
-                eventId={eventNo} 
-                updateParent={(rows) => {
-                  setFormData(prev => ({ ...prev, d0: rows }));
-                  // 👇 UPDATE DOCUMENT STATUS FROM D0
-                  if (rows[0]?.status) {
-                    setDocumentStatus(rows[0].status);
-                  }
-                }}
-              />
-            )}
-            {currentStep === 1 && (
-              <D1FormTeam 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d1: rows }))}
-              />
-            )}
-            {currentStep === 2 && (
-              <D2FormProblem 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d2: rows }))}
-              />
-            )}
-            {currentStep === 3 && (
-              <D3InterimContainment 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d3: rows }))}
-              />
-            )}
-            {currentStep === 4 && (
-              <D4RootCause 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d4: rows }))}
-              />
-            )}
-            {currentStep === 5 && (
-              <D5CorrectiveActions 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d5: rows }))}
-              />
-            )}
-            {currentStep === 6 && (
-              <D6Implementation 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d6: rows }))}
-              />
-            )}
-            {currentStep === 7 && (
-              <D7LessonsLearned 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d7: rows }))}
-              />
-            )}
-            {currentStep === 8 && (
-              <D8TeamReward 
-                eventId={eventNo} 
-                updateParent={(rows) => setFormData(prev => ({ ...prev, d8: rows }))}
-              />
-            )}
-            {currentStep === 9 && <FinalPreview eventId={eventNo} />}
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="flex flex-col sm:flex-row justify-between items-center mt-6 sm:mt-8 border-t pt-4 gap-3">
-          <button 
-            onClick={prevStep} 
-            disabled={currentStep === 0} 
-            className="px-4 py-2 w-full sm:w-auto rounded-xl font-medium bg-gray-200 text-gray-700 disabled:opacity-50 hover:bg-gray-300 transition"
-          >
-            ⬅ Back
-          </button>
-          {currentStep < steps.length - 1 ? (
-            <button
-              onClick={nextStep}
-              className="px-4 py-2 w-full sm:w-auto rounded-xl font-medium text-white bg-cyan-600 hover:bg-cyan-700 transition"
-            >
-              Save & Next ➡
-            </button>
-          ) : (
-            <button
-              onClick={handleFinalSubmit}
-              className="px-4 py-2 w-full sm:w-auto rounded-xl font-medium bg-green-600 text-white hover:bg-green-700 transition"
-            >
-              ✅ Submit
-            </button>
-          )}
-        </div>
+            {/* Clean Navigation Buttons */}
+            <div className="flex flex-col sm:flex-row justify-between items-center mt-6 border-t pt-4 gap-3">
+              <button 
+                onClick={prevStep} 
+                disabled={currentStep === 0} 
+                className="px-5 py-2.5 w-full sm:w-auto rounded-lg font-medium bg-gray-100 text-gray-700 disabled:opacity-50 hover:bg-gray-200 transition duration-200 border border-gray-300 text-sm min-w-[120px]"
+              >
+                ⬅ Back
+              </button>
+              {currentStep < steps.length - 1 ? (
+                <button
+                  onClick={nextStep}
+                  className="px-5 py-2.5 w-full sm:w-auto rounded-lg font-medium text-white bg-blue-600 hover:bg-blue-700 transition duration-200 border border-blue-700 text-sm min-w-[120px]"
+                >
+                  Save & Next ➡
+                </button>
+              ) : (
+                <button
+                  onClick={handleFinalSubmit}
+                  className="px-5 py-2.5 w-full sm:w-auto rounded-lg font-medium bg-green-600 text-white hover:bg-green-700 transition duration-200 border border-green-700 text-sm min-w-[120px]"
+                >
+                  ✅ Submit Report
+                </button>
+              )}
+            </div>
+          </div>
+        </EightDStepper>
       </div>
     </div>
   );

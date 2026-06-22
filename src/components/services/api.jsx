@@ -1,7 +1,7 @@
 // api.js - Centralized API service module
 import axios from 'axios';
 
-const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || (typeof process !== 'undefined' ? process.env?.VITE_API_BASE_URL : '')) || '';
+const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || (typeof process !== 'undefined' ? process.env?.VITE_API_BASE_URL : '')) || 'http://localhost:8080';
 
 // Create an axios instance with default configurations
 export const apiClient = axios.create({
@@ -45,19 +45,17 @@ apiClient.interceptors.response.use(
 export const authAPI = {
   login: async (username, password) => {
     try {
-      // Prefer form-urlencoded as some backends expect it
       const form = new URLSearchParams();
       form.append('username', username);
       form.append('password', password);
 
       try {
-        const response = await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/users/login', form, {
+        const response = await apiClient.post('/api/users/login', form, {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         });
         return response.data;
       } catch (err) {
-        // Fallback to alternate auth path using JSON body
-        const response = await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/auth/login', { username, password });
+        const response = await apiClient.post('/api/users/login', { username, password });
         return response.data;
       }
     } catch (error) {
@@ -67,7 +65,7 @@ export const authAPI = {
 
   getCurrentUser: async () => {
     try {
-      const response = await apiClient.get('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/users/me');
+      const response = await apiClient.get('/api/users/me');
       return response.data;
     } catch (error) {
       throw error;
@@ -79,7 +77,7 @@ export const authAPI = {
 export const inspectionFormAPI = {
   getAllForms: async () => {
     try {
-      const response = await apiClient.get('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms');
+      const response = await apiClient.get('/api/inspection-forms');
       return response.data;
     } catch (error) {
       throw error;
@@ -88,7 +86,7 @@ export const inspectionFormAPI = {
 
   getFormById: async (id) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/${id}`);
+      const response = await apiClient.get(`/api/inspection-forms/${id}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -97,7 +95,7 @@ export const inspectionFormAPI = {
 
   getFormsByStatus: async (status) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/status/${status}`);
+      const response = await apiClient.get(`/api/inspection-forms/status/${status}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -106,7 +104,7 @@ export const inspectionFormAPI = {
 
   getFormsBySubmitter: async (submitter) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/submitter/${submitter}`);
+      const response = await apiClient.get(`/api/inspection-forms/submitter/${submitter}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -115,7 +113,7 @@ export const inspectionFormAPI = {
 
   createForm: async (formData) => {
     try {
-      const response = await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms', formData);
+      const response = await apiClient.post('/api/inspection-forms', formData);
       return response.data;
     } catch (error) {
       throw error;
@@ -124,7 +122,7 @@ export const inspectionFormAPI = {
 
   updateForm: async (id, formData) => {
     try {
-      const response = await apiClient.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/${id}`, formData);
+      const response = await apiClient.put(`/api/inspection-forms/${id}`, formData);
       return response.data;
     } catch (error) {
       throw error;
@@ -133,7 +131,7 @@ export const inspectionFormAPI = {
 
   submitForm: async (id, submittedBy) => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/${id}/submit`, null, {
+      const response = await apiClient.post(`/api/inspection-forms/${id}/submit`, null, {
         params: { submittedBy },
       });
       return response.data;
@@ -144,7 +142,7 @@ export const inspectionFormAPI = {
 
   approveForm: async (id, reviewedBy, comments = '') => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/${id}/approve`, null, {
+      const response = await apiClient.post(`/api/inspection-forms/${id}/approve`, null, {
         params: { reviewedBy, comments },
       });
       return response.data;
@@ -155,7 +153,7 @@ export const inspectionFormAPI = {
 
   rejectForm: async (id, reviewedBy, comments) => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/${id}/reject`, null, {
+      const response = await apiClient.post(`/api/inspection-forms/${id}/reject`, null, {
         params: { reviewedBy, comments },
       });
       return response.data;
@@ -166,7 +164,7 @@ export const inspectionFormAPI = {
 
   downloadPdf: async (id, username) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/${id}/pdf/${username}`, {
+      const response = await apiClient.get(`/api/inspection-forms/${id}/pdf/${username}`, {
         responseType: 'blob',
         headers: { 'Accept': 'application/pdf' },
       });
@@ -189,7 +187,7 @@ export const inspectionFormAPI = {
 
   sendEmailWithPdf: async (id, emailData) => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/inspection-forms/${id}/email-pdf`, emailData);
+      const response = await apiClient.post(`/api/inspection-forms/${id}/email-pdf`, emailData);
       return response.data;
     } catch (error) {
       console.error('Error sending email:', error);
@@ -199,11 +197,10 @@ export const inspectionFormAPI = {
 };
 
 // Printing Inspection Forms API
-// Printing Inspection API
 export const printingInspectionAPI = {
   getAllReports: async () => {
     try {
-      const response = await apiClient.get('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection');
+      const response = await apiClient.get('/api/printing-inspection');
       return response.data;
     } catch (error) {
       throw error;
@@ -212,7 +209,7 @@ export const printingInspectionAPI = {
 
   getReportById: async (id) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/${id}`);
+      const response = await apiClient.get(`/api/printing-inspection/${id}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -221,7 +218,7 @@ export const printingInspectionAPI = {
 
   getReportsByStatus: async (status) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/status`, {
+      const response = await apiClient.get(`/api/printing-inspection/status`, {
         params: { status }
       });
       return response.data;
@@ -232,7 +229,7 @@ export const printingInspectionAPI = {
 
   createReport: async (reportData) => {
     try {
-      const response = await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection', reportData);
+      const response = await apiClient.post('/api/printing-inspection', reportData);
       return response.data;
     } catch (error) {
       throw error;
@@ -241,7 +238,7 @@ export const printingInspectionAPI = {
 
   updateReport: async (id, reportData) => {
     try {
-      const response = await apiClient.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/${id}`, reportData);
+      const response = await apiClient.put(`/api/printing-inspection/${id}`, reportData);
       return response.data;
     } catch (error) {
       throw error;
@@ -250,7 +247,7 @@ export const printingInspectionAPI = {
 
   submitReport: async (id, userName) => {
     try {
-      const response = await apiClient.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/submit/${id}`);
+      const response = await apiClient.put(`/api/printing-inspection/submit/${id}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -259,7 +256,7 @@ export const printingInspectionAPI = {
 
   approveReport: async (id, userName, comments = '') => {
     try {
-      const response = await apiClient.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/approve/${id}`, null, {
+      const response = await apiClient.put(`/api/printing-inspection/approve/${id}`, null, {
         params: { comments }
       });
       return response.data;
@@ -270,7 +267,7 @@ export const printingInspectionAPI = {
 
   rejectReport: async (id, userName, comments) => {
     try {
-      const response = await apiClient.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/reject/${id}`, null, {
+      const response = await apiClient.put(`/api/printing-inspection/reject/${id}`, null, {
         params: { comments }
       });
       return response.data;
@@ -281,7 +278,7 @@ export const printingInspectionAPI = {
 
   deleteReport: async (id) => {
     try {
-      await apiClient.delete(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/${id}`);
+      await apiClient.delete(`/api/printing-inspection/${id}`);
       return true;
     } catch (error) {
       throw error;
@@ -290,7 +287,7 @@ export const printingInspectionAPI = {
 
   downloadPdf: async (id, userName) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/pdf/${id}`, {
+      const response = await apiClient.get(`/api/printing-inspection/pdf/${id}`, {
         responseType: 'blob',
         headers: { 'Accept': 'application/pdf' }
       });
@@ -313,7 +310,7 @@ export const printingInspectionAPI = {
 
   getReportSummary: async () => {
     try {
-      const response = await apiClient.get('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/printing-inspection/summary');
+      const response = await apiClient.get('/api/printing-inspection/summary');
       return response.data;
     } catch (error) {
       throw error;
@@ -325,7 +322,7 @@ export const printingInspectionAPI = {
 export const lineClearanceAPI = {
   getAllForms: async () => {
     try {
-      const response = await apiClient.get('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance');
+      const response = await apiClient.get('/api/line-clearance');
       return response.data;
     } catch (error) {
       throw error;
@@ -334,7 +331,7 @@ export const lineClearanceAPI = {
 
   getFormById: async (id) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/${id}`);
+      const response = await apiClient.get(`/api/line-clearance/${id}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -343,7 +340,7 @@ export const lineClearanceAPI = {
 
   getFormsByStatus: async (status) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/status/${status}`);
+      const response = await apiClient.get(`/api/line-clearance/status/${status}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -352,7 +349,7 @@ export const lineClearanceAPI = {
 
   getFormsBySubmitter: async (submitter) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/submitter/${submitter}`);
+      const response = await apiClient.get(`/api/line-clearance/submitter/${submitter}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -361,7 +358,7 @@ export const lineClearanceAPI = {
 
   createForm: async (formData) => {
     try {
-      const response = await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance', formData);
+      const response = await apiClient.post('/api/line-clearance', formData);
       return response.data;
     } catch (error) {
       throw error;
@@ -370,7 +367,7 @@ export const lineClearanceAPI = {
 
   updateForm: async (id, formData) => {
     try {
-      const response = await apiClient.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/${id}`, formData);
+      const response = await apiClient.put(`/api/line-clearance/${id}`, formData);
       return response.data;
     } catch (error) {
       throw error;
@@ -379,7 +376,7 @@ export const lineClearanceAPI = {
 
   submitForm: async (id, submittedBy) => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/${id}/submit`, null, {
+      const response = await apiClient.post(`/api/line-clearance/${id}/submit`, null, {
         params: { submittedBy },
       });
       return response.data;
@@ -390,7 +387,7 @@ export const lineClearanceAPI = {
 
   approveForm: async (id, reviewedBy, comments = '') => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/${id}/approve`, null, {
+      const response = await apiClient.post(`/api/line-clearance/${id}/approve`, null, {
         params: { reviewedBy, comments },
       });
       return response.data;
@@ -401,7 +398,7 @@ export const lineClearanceAPI = {
 
   rejectForm: async (id, reviewedBy, comments) => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/${id}/reject`, null, {
+      const response = await apiClient.post(`/api/line-clearance/${id}/reject`, null, {
         params: { reviewedBy, comments },
       });
       return response.data;
@@ -412,7 +409,7 @@ export const lineClearanceAPI = {
 
   downloadPdf: async (id, username) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/${id}/pdf/${username}`, {
+      const response = await apiClient.get(`/api/line-clearance/${id}/pdf/${username}`, {
         responseType: 'blob',
         headers: { 'Accept': 'application/pdf' },
       });
@@ -435,7 +432,7 @@ export const lineClearanceAPI = {
 
   sendEmailWithPdf: async (id, emailData) => {
     try {
-      const response = await apiClient.post(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/line-clearance/${id}/email-pdf`, emailData);
+      const response = await apiClient.post(`/api/line-clearance/${id}/email-pdf`, emailData);
       return response.data;
     } catch (error) {
       console.error('Error sending email:', error);
@@ -448,7 +445,7 @@ export const lineClearanceAPI = {
 export const userAPI = {
   getAllUsers: async () => {
     try {
-      const response = await apiClient.get('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/users');
+      const response = await apiClient.get('/api/users');
       return response.data;
     } catch (error) {
       throw error;
@@ -457,7 +454,7 @@ export const userAPI = {
 
   getUsersByRole: async (role) => {
     try {
-      const response = await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/users/role/${role}`);
+      const response = await apiClient.get(`/api/users/role/${role}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -465,237 +462,683 @@ export const userAPI = {
   },
 };
 
-// --------------------------
-// MOC APIs (migrated here)
-// --------------------------
+// ============================================================================
+// CUSTOMER FORMS API - UPDATED TO MATCH BACKEND WITH PDF METHODS
+// ============================================================================
 
-export const authApi = {
-  login: async (username, password) => (await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/auth/login', { username, password })).data,
-};
-
-export const jsonDataApi = {
-  list: async () => {
-    const { data } = await apiClient.get('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/public/json-data');
-    if (data && typeof data === 'object' && 'success' in data) return data;
-    return { success: true, data };
-  },
-  getById: async (id) => (await apiClient.get(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/public/json-data/${id}`)).data,
-  save: async (payload) => (await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/public/json-data', payload)).data,
-  update: async (id, jsonContent) => (await apiClient.put(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/public/json-data/${id}`, { jsonContent })).data,
-  upsert: async (id, jsonContent) => {
-    let body;
+// Customer Forms API - Generic endpoints for all customer forms
+export const customerFormAPI = {
+  // ==================== GENERIC FORM OPERATIONS ====================
+  getAllForms: async () => {
     try {
-      const parsed = JSON.parse(jsonContent);
-      body = { id, ...parsed };
-    } catch (e) {
-      body = { id, jsonContent };
+      const response = await apiClient.get('/api/customer-forms');
+      return response.data;
+    } catch (error) {
+      throw error;
     }
-    return (await apiClient.post('https://qsutrarmsclm.hub.swajyot.co.in:8441/api/public/json-data', body)).data;
   },
-  remove: async (id) => (await apiClient.delete(`https://qsutrarmsclm.hub.swajyot.co.in:8441/api/public/json-data/${id}`)).data,
-};
 
-export const annexureApi = {
-  save: async (type, payload) => (await apiClient.post(`/api/public/annexure/${type}`, payload)).data,
-  update: async (type, id, payload) => (await apiClient.post(`/api/public/annexure/${type}/${id}`, payload)).data,
-};
-
-export const superAdminApi = {
-  createDepartment: async (department) => (await apiClient.post('/api/superadmin/departments', department)).data,
-  listDepartments: async () => (await apiClient.get('/api/superadmin/departments')).data,
-  updateDepartment: async (id, department) => (await apiClient.put(`/api/superadmin/departments/${id}`, department)).data,
-  deleteDepartment: async (id) => (await apiClient.delete(`/api/superadmin/departments/${id}`)).data,
-  createRole: async (role) => (await apiClient.post('/api/superadmin/roles', role)).data,
-  listRoles: async () => (await apiClient.get('/api/superadmin/roles')).data,
-  updateRole: async (id, role) => (await apiClient.put(`/api/superadmin/roles/${id}`, role)).data,
-  deleteRole: async (id) => (await apiClient.delete(`/api/superadmin/roles/${id}`)).data,
-  createUser: async (user) => (await apiClient.post('/api/superadmin/users', user)).data,
-  listUsers: async () => (await apiClient.get('/api/superadmin/users')).data,
-  updateUser: async (id, user) => (await apiClient.put(`/api/superadmin/users/${id}`, user)).data,
-  deleteUser: async (id) => (await apiClient.delete(`/api/superadmin/users/${id}`)).data,
-};
-
-export const adminApi = {
-  listDepartments: async () => (await apiClient.get('/api/admin/departments')).data,
-  getDepartment: async (id) => (await apiClient.get(`/api/admin/departments/${id}`)).data,
-  createRole: async (role) => (await apiClient.post('/api/admin/roles', role)).data,
-  listRoles: async () => (await apiClient.get('/api/admin/roles')).data,
-  getRole: async (id) => (await apiClient.get(`/api/admin/roles/${id}`)).data,
-  updateRole: async (id, role) => (await apiClient.put(`/api/admin/roles/${id}`, role)).data,
-  deleteRole: async (id) => (await apiClient.delete(`/api/admin/roles/${id}`)).data,
-  createUser: async (user) => (await apiClient.post('/api/admin/users', user)).data,
-  listUsers: async () => (await apiClient.get('/api/admin/users')).data,
-  getUsersByDepartment: async (departmentId) => (await apiClient.get(`/api/admin/users/department/${departmentId}`)).data,
-  getUsersByRole: async (roleId) => (await apiClient.get(`/api/admin/users/role/${roleId}`)).data,
-  getUser: async (id) => (await apiClient.get(`/api/admin/users/${id}`)).data,
-  updateUser: async (id, user) => (await apiClient.put(`/api/admin/users/${id}`, user)).data,
-  deleteUser: async (id) => (await apiClient.delete(`/api/admin/users/${id}`)).data,
-};
-
-export const departmentAPI = {
-  getActive: async () => (await apiClient.get('/api/superadmin/departments/active')).data,
-  getAll: async () => (await apiClient.get('/api/superadmin/departments/active')).data,
-  create: async (payload) => (await apiClient.post('/api/superadmin/departments', payload)).data,
-  update: async (id, payload) => (await apiClient.put(`/api/superadmin/departments/${id}`, payload)).data,
-  delete: async (id) => (await apiClient.delete(`/api/superadmin/departments/${id}`)).data,
-};
-
-export const roleAPI = {
-  getActive: async () => (await apiClient.get('/api/superadmin/roles/active')).data,
-  getAll: async () => (await apiClient.get('/api/superadmin/roles/active')).data,
-  create: async (payload) => (await apiClient.post('/api/superadmin/roles', payload)).data,
-  update: async (id, payload) => (await apiClient.put(`/api/superadmin/roles/${id}`, payload)).data,
-  delete: async (id) => (await apiClient.delete(`/api/superadmin/roles/${id}`)).data,
-};
-
-// Avoid name clash with JSW `userAPI` by exporting MOC one as `mocUserAPI`
-export const mocUserAPI = {
-  getActive: async () => (await apiClient.get('/api/superadmin/users/active')).data,
-  getAll: async () => (await apiClient.get('/api/superadmin/users/active')).data,
-  create: async (payload) => (await apiClient.post('/api/superadmin/users', payload)).data,
-  update: async (id, payload) => (await apiClient.put(`/api/superadmin/users/${id}`, payload)).data,
-  delete: async (id) => (await apiClient.delete(`/api/superadmin/users/${id}`)).data,
-};
-
-export const publicApi = {
-  listActiveDepartments: async () => (await apiClient.get('/api/public/departments')).data,
-  listActiveRoles: async () => (await apiClient.get('/api/public/roles')).data,
-  listActiveRolesByDepartment: async (departmentId) => (await apiClient.get(`/api/public/roles/department/${departmentId}`)).data,
-};
-
-export const fileAPI = {
-  upload: async (file) => {
-    const form = new FormData();
-    form.append('file', file);
-    const { data } = await apiClient.post('/api/files/upload', form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return data;
+  getFormById: async (id) => {
+    try {
+      const response = await apiClient.get(`/api/customer-forms/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
   },
+
+  createForm: async (formData) => {
+    try {
+      const response = await apiClient.post('/api/customer-forms', formData);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  updateForm: async (id, formData) => {
+    try {
+      const response = await apiClient.put(`/api/customer-forms/${id}`, formData);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  deleteForm: async (id) => {
+    try {
+      const response = await apiClient.delete(`/api/customer-forms/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // ==================== FILTER & SEARCH ====================
+  getFormsByType: async (formType) => {
+    try {
+      const response = await apiClient.get(`/api/customer-forms/type/${formType}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  searchForms: async (params) => {
+    try {
+      const response = await apiClient.get('/api/customer-forms/search', { params });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // ==================== STATISTICS ====================
+  getStatistics: async () => {
+    try {
+      const response = await apiClient.get('/api/customer-forms/statistics');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // ==================== SEMANTIC SEARCH ====================
+  searchSimilarForms: async (query, limit = 20) => {
+    try {
+      console.log('Performing semantic search for:', query);
+      const response = await apiClient.post('/api/customer-forms/search/similar', {
+        query,
+        limit
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Semantic search error:', error);
+      throw error;
+    }
+  },
+
+  // ==================== QUICK ACCESS ENDPOINTS ====================
+  getCustomerAssessments: async () => {
+    try {
+      const response = await apiClient.get('/api/customer-forms/type/assessment');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getCustomerComplaints: async () => {
+    try {
+      const response = await apiClient.get('/api/customer-forms/type/complaint');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getCustomerReturns: async () => {
+    try {
+      const response = await apiClient.get('/api/customer-forms/type/return');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getCustomerSatisfactions: async () => {
+    try {
+      const response = await apiClient.get('/api/customer-forms/type/satisfaction');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // ==================== PDF DOWNLOAD ====================
+  downloadPdf: async (formId, formType) => {
+    try {
+      console.log(`Downloading PDF: ${formType}/${formId}`);
+      const response = await apiClient.get(`/api/pdf/${formType}/${formId}`, {
+        responseType: 'blob',
+        headers: { 
+          'Accept': 'application/pdf',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${formType}_${formId}_${new Date().toISOString().split('T')[0]}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 100);
+      
+      return true;
+    } catch (error) {
+      console.error(`Error downloading ${formType} PDF:`, error);
+      throw error;
+    }
+  },
+
+  downloadAssessmentPdf: async (formId) => {
+    return await customerFormAPI.downloadPdf(formId, 'assessment');
+  },
+
+  downloadComplaintPdf: async (formId) => {
+    return await customerFormAPI.downloadPdf(formId, 'complaint');
+  },
+
+  downloadReturnPdf: async (formId) => {
+    return await customerFormAPI.downloadPdf(formId, 'return');
+  },
+
+  downloadSatisfactionPdf: async (formId) => {
+    return await customerFormAPI.downloadPdf(formId, 'satisfaction');
+  }
+};
+
+// ============================================================================
+// LEGACY CUSTOMER API (KEPT FOR BACKWARD COMPATIBILITY) - NO PDF METHODS
+// ============================================================================
+
+export const customerAPI = {
+  getCustomerAssessments: async () => {
+    try {
+      const response = await apiClient.get('/api/customer/assessments');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  createCustomerAssessment: async (data) => {
+    try {
+      const response = await apiClient.post('/api/customer/assessments', data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  updateCustomerAssessment: async (id, data) => {
+    try {
+      const response = await apiClient.put(`/api/customer/assessments/${id}`, data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  deleteCustomerAssessment: async (id) => {
+    try {
+      const response = await apiClient.delete(`/api/customer/assessments/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getCustomerSatisfactions: async () => {
+    try {
+      const response = await apiClient.get('/api/customer/satisfactions');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  createCustomerSatisfaction: async (data) => {
+    try {
+      const response = await apiClient.post('/api/customer/satisfactions', data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  updateCustomerSatisfaction: async (id, data) => {
+    try {
+      const response = await apiClient.put(`/api/customer/satisfactions/${id}`, data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  deleteCustomerSatisfaction: async (id) => {
+    try {
+      const response = await apiClient.delete(`/api/customer/satisfactions/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getCustomerReturns: async () => {
+    try {
+      const response = await apiClient.get('/api/customer/returns');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  createCustomerReturn: async (data) => {
+    try {
+      const response = await apiClient.post('/api/customer/returns', data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  updateCustomerReturn: async (id, data) => {
+    try {
+      const response = await apiClient.put(`/api/customer/returns/${id}`, data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  deleteCustomerReturn: async (id) => {
+    try {
+      const response = await apiClient.delete(`/api/customer/returns/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getCustomerComplaints: async () => {
+    try {
+      const response = await apiClient.get('/api/customer/complaints');
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  createCustomerComplaint: async (data) => {
+    try {
+      const response = await apiClient.post('/api/customer/complaints', data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  updateCustomerComplaint: async (id, data) => {
+    try {
+      const response = await apiClient.put(`/api/customer/complaints/${id}`, data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  deleteCustomerComplaint: async (id) => {
+    try {
+      const response = await apiClient.delete(`/api/customer/complaints/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  getAllCustomerData: async () => {
+    try {
+      const [assessments, satisfactions, returns, complaints] = await Promise.all([
+        customerAPI.getCustomerAssessments(),
+        customerAPI.getCustomerSatisfactions(),
+        customerAPI.getCustomerReturns(),
+        customerAPI.getCustomerComplaints()
+      ]);
+      return {
+        assessments,
+        satisfactions,
+        returns,
+        complaints
+      };
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  submitForm: async (formId, submittedBy, comments = '') => {
+    try {
+      const response = await apiClient.post(`/api/customer-forms/${formId}/submit`, {
+        submittedBy,
+        comments
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  reviewForm: async (formId, reviewedBy, comments = '') => {
+    try {
+      const response = await apiClient.post(`/api/customer-forms/${formId}/review`, {
+        reviewedBy,
+        comments
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  approveForm: async (formId, approvedBy, comments = '') => {
+    try {
+      const response = await apiClient.post(`/api/customer-forms/${formId}/approve`, {
+        approvedBy,
+        comments
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  rejectForm: async (formId, rejectedBy, comments = '') => {
+    try {
+      const response = await apiClient.post(`/api/customer-forms/${formId}/reject`, {
+        rejectedBy,
+        comments
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  startWork: async (formId, assignedTo, comments = '') => {
+    try {
+      const response = await apiClient.post(`/api/customer-forms/${formId}/start-work`, {
+        assignedTo,
+        comments
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  completeForm: async (formId, completedBy, comments = '') => {
+    try {
+      const response = await apiClient.post(`/api/customer-forms/${formId}/complete`, {
+        completedBy,
+        comments
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+};
+
+// ==================== DIRECT HTTP METHODS ====================
+export const http = {
+  get: (url, config) => apiClient.get(url, config),
+  post: (url, data, config) => apiClient.post(url, data, config),
+  put: (url, data, config) => apiClient.put(url, data, config),
+  delete: (url, config) => apiClient.delete(url, config),
+  patch: (url, data, config) => apiClient.patch(url, data, config),
+};
+
+// Token management functions
+export const setAuthToken = (token) => {
+  if (token) {
+    apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    localStorage.setItem('token', token);
+  } else {
+    delete apiClient.defaults.headers.common['Authorization'];
+    localStorage.removeItem('token');
+  }
+};
+
+export const getAuthToken = () => {
+  return localStorage.getItem('token');
+};
+
+export const clearAuthToken = () => {
+  delete apiClient.defaults.headers.common['Authorization'];
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
 };
 
 // Export grouped API modules
 export default {
-  // JSW
+  // Authentication
   auth: authAPI,
+  
+  // Customer Forms (NEW - use these for the 4 forms)
+  customerForms: customerFormAPI,
+  
+  // Customer Forms (LEGACY - kept for backward compatibility)
+  customer: customerAPI,
+  
+  // Existing forms
   inspectionForms: inspectionFormAPI,
   printingForms: printingInspectionAPI,
   lineClearance: lineClearanceAPI,
+  
+  // User Management
   users: userAPI,
-  // MOC
-  authApi,
-  jsonDataApi,
-  annexureApi,
-  superAdminApi,
-  adminApi,
-  departmentAPI,
-  roleAPI,
-  mocUserAPI,
-  publicApi,
-  fileAPI,
+  
+  // HTTP methods
+  http,
+  
+  // Client instance
+  client: apiClient,
+  
+  // Token utilities
+  setAuthToken,
+  getAuthToken,
+  clearAuthToken
 };
+// ============================================================================
+// CUSTOMER ENTITY API - For managing Customer records (NOT customer forms)
+// ============================================================================
 
-// src/components/services/api.jsx — ADD THIS AT THE BOTTOM
+export const customersAPI = {
+  // ==================== CRUD OPERATIONS ====================
+  
+  getAll: async (params = {}) => {
+    try {
+      const response = await apiClient.get('/api/customers', { params });
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching customers:', error);
+      throw error;
+    }
+  },
 
-/**
- * Gel Content Reminder Utilities
- * Manages localStorage-based tracking for 24-hour Row 6 reminders
- */
+  getById: async (id) => {
+    try {
+      const response = await apiClient.get(`/api/customers/${id}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error fetching customer ${id}:`, error);
+      throw error;
+    }
+  },
 
-const GEL_REMINDER_KEY = 'gelContentReminders_v1';
+  create: async (customerData) => {
+    try {
+      // Handle multipart form data for image uploads
+      const formData = new FormData();
+      
+      Object.entries(customerData).forEach(([key, value]) => {
+        if (value === null || value === undefined) return;
+        
+        if (key === 'profilePhoto' && typeof value === 'string' && value.startsWith('data:image')) {
+          // Convert base64 to blob
+          fetch(value)
+            .then(res => res.blob())
+            .then(blob => formData.append('profilePhoto', blob, 'profile.jpg'));
+        } else if (key === 'idProof' && typeof value === 'string' && value.startsWith('data:image')) {
+          fetch(value)
+            .then(res => res.blob())
+            .then(blob => formData.append('idProof', blob, 'id-proof.jpg'));
+        } else if (key === 'dateOfBirth' && value) {
+          // Ensure date format consistency
+          formData.append(key, new Date(value).toISOString().split('T')[0]);
+        } else {
+          formData.append(key, value);
+        }
+      });
 
-// Get all pending reminders from localStorage
-export const getGelContentReminders = () => {
-  try {
-    const raw = localStorage.getItem(GEL_REMINDER_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    console.warn('Failed to parse gel content reminders', e);
-    return {};
-  }
-};
+      const response = await apiClient.post('/api/customers', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error creating customer:', error);
+      throw error;
+    }
+  },
 
-// Save updated reminders to localStorage
-export const saveGelContentReminders = (reminders) => {
-  try {
-    localStorage.setItem(GEL_REMINDER_KEY, JSON.stringify(reminders));
-  } catch (e) {
-    console.error('Failed to save gel content reminders', e);
-  }
-};
+  update: async (id, customerData) => {
+    try {
+      const formData = new FormData();
+      
+      Object.entries(customerData).forEach(([key, value]) => {
+        if (value === null || value === undefined) return;
+        
+        if (key === 'profilePhoto' && typeof value === 'string' && value.startsWith('data:image')) {
+          fetch(value)
+            .then(res => res.blob())
+            .then(blob => formData.append('profilePhoto', blob, 'profile.jpg'));
+        } else if (key === 'idProof' && typeof value === 'string' && value.startsWith('data:image')) {
+          fetch(value)
+            .then(res => res.blob())
+            .then(blob => formData.append('idProof', blob, 'id-proof.jpg'));
+        } else if (key === 'dateOfBirth' && value) {
+          formData.append(key, new Date(value).toISOString().split('T')[0]);
+        } else {
+          formData.append(key, value);
+        }
+      });
 
-// Add a new reminder when inspection starts
-export const addGelContentReminder = (inspectionId, startTime) => {
-  const reminders = getGelContentReminders();
-  reminders[inspectionId] = {
-    inspectionId,
-    startTime,
-    popupShown: false, // Only shown once
-    row6Filled: false,
-    status: 'OPEN',
-    createdAt: new Date().toISOString(),
-  };
-  saveGelContentReminders(reminders);
-};
+      const response = await apiClient.put(`/api/customers/${id}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      return response.data;
+    } catch (error) {
+      console.error(`Error updating customer ${id}:`, error);
+      throw error;
+    }
+  },
 
-// Mark popup as shown (so it doesn't reappear)
-export const markPopupShown = (inspectionId) => {
-  const reminders = getGelContentReminders();
-  if (reminders[inspectionId]) {
-    reminders[inspectionId].popupShown = true;
-    saveGelContentReminders(reminders);
-  }
-};
+  delete: async (id) => {
+    try {
+      const response = await apiClient.delete(`/api/customers/${id}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error deleting customer ${id}:`, error);
+      throw error;
+    }
+  },
 
-// Update inspection state (e.g., after saving Row 6 or submitting)
-export const updateGelContentReminder = (inspectionId, { row6Filled, status }) => {
-  const reminders = getGelContentReminders();
-  if (reminders[inspectionId]) {
-    reminders[inspectionId].row6Filled = !!row6Filled;
-    reminders[inspectionId].status = status || reminders[inspectionId].status;
-    saveGelContentReminders(reminders);
-  }
-};
+  // ==================== SEARCH & FILTER ====================
+  
+  search: async (query, params = {}) => {
+    try {
+      const response = await apiClient.get('/api/customers/search', {
+        params: { q: query, ...params }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error searching customers:', error);
+      throw error;
+    }
+  },
 
-// Get list of inspection IDs that are due for popup (24h passed, not shown yet, OPEN, Row6 not filled)
-export const getDuePopupReminders = () => {
-  const now = Date.now();
-  const reminders = getGelContentReminders();
-  const due = [];
+  getByType: async (customerType) => {
+    try {
+      const response = await apiClient.get(`/api/customers/type/${customerType}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error fetching customers by type ${customerType}:`, error);
+      throw error;
+    }
+  },
 
-  for (const id in reminders) {
-    const r = reminders[id];
-    if (
-      !r.popupShown &&
-      r.status === 'OPEN' &&
-      !r.row6Filled &&
-      r.startTime &&
-      now - new Date(r.startTime).getTime() >= 3 * 60 * 1000
-    ) {
-      due.push(id);
+  getByStatus: async (status) => {
+    try {
+      const response = await apiClient.get(`/api/customers/status/${status}`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error fetching customers by status ${status}:`, error);
+      throw error;
+    }
+  },
+
+  // ==================== BULK OPERATIONS ====================
+  
+  bulkCreate: async (customersData) => {
+    try {
+      const response = await apiClient.post('/api/customers/bulk', customersData);
+      return response.data;
+    } catch (error) {
+      console.error('Error bulk creating customers:', error);
+      throw error;
+    }
+  },
+
+  bulkUpdate: async (updates) => {
+    try {
+      const response = await apiClient.put('/api/customers/bulk', updates);
+      return response.data;
+    } catch (error) {
+      console.error('Error bulk updating customers:', error);
+      throw error;
+    }
+  },
+
+  // ==================== EXPORT/IMPORT ====================
+  
+  exportToCSV: async (filters = {}) => {
+    try {
+      const response = await apiClient.get('/api/customers/export/csv', {
+        params: filters,
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `customers_export_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+      return true;
+    } catch (error) {
+      console.error('Error exporting customers:', error);
+      throw error;
+    }
+  },
+
+  // ==================== STATISTICS ====================
+  
+  getStatistics: async () => {
+    try {
+      const response = await apiClient.get('/api/customers/statistics');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching customer statistics:', error);
+      throw error;
     }
   }
-
-  return due;
-};
-
-// Get list of inspection IDs that should show in Notification panel (24h passed, OPEN, Row6 not filled)
-export const getActiveNotificationReminders = () => {
-  const now = Date.now();
-  const reminders = getGelContentReminders();
-  const active = [];
-
-  for (const id in reminders) {
-    const r = reminders[id];
-    if (
-      r.status === 'OPEN' &&
-      !r.row6Filled &&
-      r.startTime &&
-      now - new Date(r.startTime).getTime() >= 3 * 60 * 1000
-    ) {
-      active.push({ inspectionId: id, startTime: r.startTime });
-    }
-  }
-
-  return active;
 };

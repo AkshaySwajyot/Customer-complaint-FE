@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: (env.VITE_API_BASE_URL || 'https://qsutrarmsclm.hub.swajyot.co.in:8441').trim(),
+          target: (env.VITE_API_BASE_URL || 'http://localhost:8080').trim(),
           changeOrigin: true,
           secure: false,
         }
@@ -38,3 +38,6 @@ export default defineConfig(({ mode }) => {
     }
   };
 });
+
+
+// npm uninstall @emotion/react @emotion/styled @hookform/resolvers date-fns emoji-picker-react html2canvas install jspdf jspdf-autotable moment npm pdfjs-dist react-big-calendar react-chartjs-2 react-google-recaptcha react-hot-toast react-to-print yup zustand
