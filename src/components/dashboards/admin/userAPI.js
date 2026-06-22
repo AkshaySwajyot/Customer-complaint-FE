@@ -3,7 +3,7 @@ import axios from 'axios';
 
 // Axios instance configuration
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: 'https://complaint.hub.swajyot.co.in:9091/api',
   headers: {
     'Content-Type': 'application/json'
   }
@@ -120,9 +120,9 @@ export const userAPI = {
   deleteProfilePhoto: (userId) => api.delete(`/users/${userId}/profile-photo`),
   
   // Helper methods to get URLs for display
-  getSignatureUrl: (userId) => `http://localhost:8080/api/users/${userId}/signature`,
+  getSignatureUrl: (userId) => `https://complaint.hub.swajyot.co.in:9091/api/users/${userId}/signature`,
   
-  getProfilePhotoUrl: (userId) => `http://localhost:8080/api/users/${userId}/profile-photo`,
+  getProfilePhotoUrl: (userId) => `https://complaint.hub.swajyot.co.in:9091/api/users/${userId}/profile-photo`,
   
   // Utility method to validate user data before sending
   validateUserData: (userData, isEdit = false) => {

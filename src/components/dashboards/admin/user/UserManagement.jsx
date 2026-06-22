@@ -24,7 +24,7 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const API_BASE = 'http://localhost:8080';
+  const API_BASE = 'https://complaint.hub.swajyot.co.in:9091';
 
   // ========== EFFECTS ==========
   useEffect(() => {

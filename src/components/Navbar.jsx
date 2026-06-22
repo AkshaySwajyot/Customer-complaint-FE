@@ -114,7 +114,7 @@ const Navbar = ({ user, onLogout, children }) => {
             >
               {user?.id ? (
                 <img
-                  src={`http://localhost:8080/api/users/${user.id}/profile-photo`}
+                  src={`https://complaint.hub.swajyot.co.in:9091/api/users/${user.id}/profile-photo`}
                   alt="User Avatar"
                   className="w-10 h-10 object-cover"
                   onError={e => { e.target.onerror = null; e.target.style.display = 'none'; }}

@@ -65,13 +65,13 @@ const UserFormModal = ({ onClose, onSubmit, defaultValues = null, isEdit = false
 
   const [signaturePreview, setSignaturePreview] = useState(
     safeDefaultValues.signaturePath
-      ? `http://localhost:8080/api/users/${safeDefaultValues.id}/signature`
+      ? `https://complaint.hub.swajyot.co.in:9091/api/users/${safeDefaultValues.id}/signature`
       : safeDefaultValues.signature || null
   );
 
   const [profilePhotoPreview, setProfilePhotoPreview] = useState(
     safeDefaultValues.profilePhotoPath
-      ? `http://localhost:8080/api/users/${safeDefaultValues.id}/profile-photo`
+      ? `https://complaint.hub.swajyot.co.in:9091/api/users/${safeDefaultValues.id}/profile-photo`
       : safeDefaultValues.profilePhoto || null
   );
 

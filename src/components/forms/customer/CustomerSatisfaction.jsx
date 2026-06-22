@@ -538,7 +538,7 @@ const CustomerSatisfaction = ({ user, isPublic = false }) => {
             members: [user.email]
           };
 
-          await fetch('http://localhost:8080/api/forum/8d/groups', {
+          await fetch('https://complaint.hub.swajyot.co.in:9091/api/forum/8d/groups', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(forumData)

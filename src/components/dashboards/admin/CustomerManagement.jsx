@@ -9,7 +9,7 @@ import ConfirmModal from './user/ConfirmModal';
 import { userAPI } from './userAPI';
 
 // ✅ Use environment variable for API base URL
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://complaint.hub.swajyot.co.in:9091';
 
 // ✅ Image cache to prevent repeated requests
 const imageCache = new Map();

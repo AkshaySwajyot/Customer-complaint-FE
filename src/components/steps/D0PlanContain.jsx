@@ -916,7 +916,7 @@ export default function D0PlanContain({ eventId = null, updateParent }) {
   const [departmentsLoaded, setDepartmentsLoaded] = useState(false);
   const [loadingUsers, setLoadingUsers] = useState(false);
 
-  const API_BASE_URL = "http://localhost:8080";
+  const API_BASE_URL = "https://complaint.hub.swajyot.co.in:9091";
   const API_URL_JSON = `${API_BASE_URL}/api/eightd/data`;
 
   // Prepare user options for dropdown - ENHANCED VERSION
@@ -1542,7 +1542,7 @@ useEffect(() => {
             console.log('📤 Forum group data:', eightDGroupData);
             
             // DIRECT CALL to 8D forum backend (same as working code)
-            const response = await fetch('http://localhost:8080/api/forum/8d/groups', {
+            const response = await fetch('https://complaint.hub.swajyot.co.in:9091/api/forum/8d/groups', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(eightDGroupData)

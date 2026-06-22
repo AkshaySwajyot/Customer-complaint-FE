@@ -18,7 +18,7 @@ const CustomerFormModal = ({
   onSubmit, 
   defaultValues = null, 
   isEdit = false,
-  apiBaseUrl = 'http://localhost:8080'
+  apiBaseUrl = 'https://complaint.hub.swajyot.co.in:9091'
 }) => {
   const safeDefaultValues = useMemo(() => defaultValues || {}, [defaultValues]);
   

@@ -165,8 +165,8 @@ export default function FinalPreview({ eventId, isHOD = false }) {
       try {
         setLoading(true);
         const [eventRes, filesRes] = await Promise.all([
-          axios.get(`http://localhost:8080/api/eightd/data/${eventId}`),
-          axios.get(`http://localhost:8080/api/eightd/data/${eventId}/files`),
+          axios.get(`https://complaint.hub.swajyot.co.in:9091/api/eightd/data/${eventId}`),
+          axios.get(`https://complaint.hub.swajyot.co.in:9091/api/eightd/data/${eventId}/files`),
         ]);
         if (eventRes.data.success && eventRes.data.data) {
           setEventData(eventRes.data.data);
@@ -287,7 +287,7 @@ export default function FinalPreview({ eventId, isHOD = false }) {
       formDataToSend.append('jsonContent', JSON.stringify(jsonPayload));
 
       const res = await axios.put(
-        `http://localhost:8080/api/eightd/data/${eventId}`, 
+        `https://complaint.hub.swajyot.co.in:9091/api/eightd/data/${eventId}`, 
         formDataToSend,
         {
           headers: { 
@@ -382,7 +382,7 @@ export default function FinalPreview({ eventId, isHOD = false }) {
 
   const handleFileClick = async (fileId, mimeType, fileName) => {
     try {
-      const res = await axios.get(`http://localhost:8080/api/files/${fileId}`, {
+      const res = await axios.get(`https://complaint.hub.swajyot.co.in:9091/api/files/${fileId}`, {
         responseType: 'blob',
       });
       const url = URL.createObjectURL(res.data);
@@ -409,7 +409,7 @@ export default function FinalPreview({ eventId, isHOD = false }) {
     try {
       setApproving(true);
       const user = JSON.parse(localStorage.getItem('user'));
-      const res = await axios.post(`http://localhost:8080/api/eightd/approve/${eventId}`, {
+      const res = await axios.post(`https://complaint.hub.swajyot.co.in:9091/api/eightd/approve/${eventId}`, {
         userEmail: user.email,
         comment: approvalComment.trim()
       });
@@ -431,7 +431,7 @@ export default function FinalPreview({ eventId, isHOD = false }) {
     try {
       setRejecting(true);
       const user = JSON.parse(localStorage.getItem('user'));
-      const res = await axios.post(`http://localhost:8080/api/eightd/reject/${eventId}`, {
+      const res = await axios.post(`https://complaint.hub.swajyot.co.in:9091/api/eightd/reject/${eventId}`, {
         userEmail: user.email,
         comment: approvalComment.trim()
       });
@@ -872,7 +872,7 @@ export default function FinalPreview({ eventId, isHOD = false }) {
                       >
                         {file.fileType === "IMAGE" ? (
                           <img
-                            src={`http://localhost:8080/api/files/${file.id}`}
+                            src={`https://complaint.hub.swajyot.co.in:9091/api/files/${file.id}`}
                             alt={file.fileName}
                             className="w-full h-20 sm:h-24 object-cover"
                             onError={(e) => {
@@ -960,7 +960,7 @@ export default function FinalPreview({ eventId, isHOD = false }) {
     attachments={files.map(file => ({
       id: file.id,
       name: file.fileName,
-      url: `http://localhost:8080/api/files/${file.id}`,
+      url: `https://complaint.hub.swajyot.co.in:9091/api/files/${file.id}`,
       mimeType: file.mimeType,
       size: file.fileSize || 0,
       type: file.fileType === 'IMAGE' ? 'image' : 'document',
@@ -973,7 +973,7 @@ export default function FinalPreview({ eventId, isHOD = false }) {
     attachments={files.map(file => ({
       id: file.id,
       name: file.fileName,
-      url: `http://localhost:8080/api/files/${file.id}`,
+      url: `https://complaint.hub.swajyot.co.in:9091/api/files/${file.id}`,
       mimeType: file.mimeType,
       size: file.fileSize || 0,
       type: file.fileType === 'IMAGE' ? 'image' : 'document',

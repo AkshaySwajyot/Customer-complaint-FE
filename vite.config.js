@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: (env.VITE_API_BASE_URL || 'http://localhost:8080').trim(),
+          target: (env.VITE_API_BASE_URL || 'https://complaint.hub.swajyot.co.in:9091').trim(),
           changeOrigin: true,
           secure: false,
         }

@@ -1,7 +1,7 @@
 // api.js - Centralized API service module
 import axios from 'axios';
 
-const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || (typeof process !== 'undefined' ? process.env?.VITE_API_BASE_URL : '')) || 'http://localhost:8080';
+const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || (typeof process !== 'undefined' ? process.env?.VITE_API_BASE_URL : '')) || 'https://complaint.hub.swajyot.co.in:9091';
 
 // Create an axios instance with default configurations
 export const apiClient = axios.create({

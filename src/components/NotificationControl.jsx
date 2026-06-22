@@ -165,7 +165,7 @@ const NotificationControl = ({ user, isOpen, onClose, onCountUpdate }) => {
 
       try {
         // -------- Fetch D0 Events --------
-        const eightDRes = await axios.get(`http://localhost:8080/api/eightd/data?t=${Date.now()}`);
+        const eightDRes = await axios.get(`https://complaint.hub.swajyot.co.in:9091/api/eightd/data?t=${Date.now()}`);
         const eightDEvents = eightDRes.data?.success && Array.isArray(eightDRes.data.data)
           ? eightDRes.data.data
           : [];

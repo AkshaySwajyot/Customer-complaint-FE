@@ -52,7 +52,7 @@ const MasterDashboard = ({ user, onLogout }) => {
   useEffect(() => {
     const fetchDynamicLogo = async () => {
       try {
-        const response = await fetch('http://localhost:8080/api/logo');
+        const response = await fetch('https://complaint.hub.swajyot.co.in:9091/api/logo');
         if (response.ok) {
           const blob = await response.blob();
           const logoUrl = URL.createObjectURL(blob);

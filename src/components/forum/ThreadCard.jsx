@@ -16,8 +16,8 @@ import { downloadForumAttachment } from "../../components/forum/Api/forumapi";
 
 // Base URL configuration
 const API_BASE_URL = process.env.NODE_ENV === 'development' 
-  ? 'http://localhost:8080' 
-  : 'http://localhost:8080';
+  ? 'https://complaint.hub.swajyot.co.in:9091' 
+  : 'https://complaint.hub.swajyot.co.in:9091';
 
 const formatTime = (dateString) => {
   let date;
